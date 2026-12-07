@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Ringkasan - Admin Panel Sweet Chezzy Goguma</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/custom.css">
+    <style>
+        body { background-color: #f8fafc; }
+        .admin-wrapper { display: flex; min-height: 100vh; }
+        .admin-sidebar { width: 260px; background: #230833; color: #d1c4e9; flex-shrink: 0; }
+        .admin-content { flex-grow: 1; display: flex; flex-direction: column; overflow-x: hidden; }
+        .admin-topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 24px; }
+        @media (max-width: 991.98px) {
+            .admin-wrapper { flex-direction: column; }
+            .admin-sidebar { width: 100%; min-height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="admin-wrapper">
+    <aside class="admin-sidebar p-3 d-flex flex-column" id="adminSidebar"></aside>
+
+    <main class="admin-content">
+        <header class="admin-topbar d-flex justify-content-between align-items-center" id="adminTopbar"></header>
+
+        <div class="p-4 flex-grow-1">
+            <div id="flashContainer"></div>
+
+            <!-- Stat Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card admin-stat-card bg-white p-3 border-0 shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-purple-soft d-flex align-items-center justify-content-center me-3" style="width: 52px; height: 52px; color: #5e2a84;">
+                                <i class="bi bi-box-seam fs-3"></i>
+                            </div>
+                            <div>
+                                <span class="text-muted small fw-semibold text-uppercase">Total Produk</span>
+                                <h3 class="fw-bold mb-0 text-dark" id="statProduk">0</h3>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top text-end">
+                            <a href="produk.html" class="text-purple small fw-semibold text-decoration-none">Kelola Produk <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card admin-stat-card bg-white p-3 border-0 shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-info-subtle text-info d-flex align-items-center justify-content-center me-3" style="width: 52px; height: 52px;">
+                                <i class="bi bi-tags fs-3"></i>
+                            </div>
+                            <div>
+                                <span class="text-muted small fw-semibold text-uppercase">Kategori</span>
+                                <h3 class="fw-bold mb-0 text-dark" id="statKategori">0</h3>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top text-end">
+                            <a href="kategori.html" class="text-info small fw-semibold text-decoration-none">Kelola Kategori <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card admin-stat-card bg-white p-3 border-0 shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-warning-subtle text-warning d-flex align-items-center justify-content-center me-3" style="width: 52px; height: 52px;">
+                                <i class="bi bi-bag-check fs-3"></i>
+                            </div>
+                            <div>
+                                <span class="text-muted small fw-semibold text-uppercase">Pesanan Masuk</span>
+                                <h3 class="fw-bold mb-0 text-dark" id="statPesanan">0</h3>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top text-end">
+                            <a href="pesanan.html" class="text-warning small fw-semibold text-decoration-none">Lihat Pesanan <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card admin-stat-card bg-white p-3 border-0 shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center me-3" style="width: 52px; height: 52px;">
+                                <i class="bi bi-cash-stack fs-3"></i>
+                            </div>
+                            <div>
+                                <span class="text-muted small fw-semibold text-uppercase">Total Omset</span>
+                                <h4 class="fw-bold mb-0 text-dark" id="statOmset">Rp 0</h4>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top text-end">
+                            <span class="text-muted small">Akumulasi Nilai Penjualan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 bg-white rounded-4 shadow-sm p-3 mb-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div>
+                        <h6 class="fw-bold mb-1 text-dark">Aksi Cepat Administrator</h6>
+                        <span class="text-muted small">Tambahkan produk olahan baru atau kelola pesanan pelanggan dengan mudah.</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="produk-tambah.html" class="btn btn-purple btn-sm rounded-pill px-3"><i class="bi bi-plus-circle me-1"></i> Tambah Produk Baru</a>
+                        <a href="kategori.html" class="btn btn-outline-purple btn-sm rounded-pill px-3"><i class="bi bi-tag me-1"></i> Tambah Kategori</a>
+                        <a href="pesanan.html" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-list-check me-1"></i> Periksa Semua Pesanan</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 bg-white rounded-4 shadow-sm p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history text-purple me-2"></i> 5 Pesanan Masuk Terbaru</h6>
+                            <a href="pesanan.html" class="small text-purple fw-semibold text-decoration-none">Lihat Semua</a>
+                        </div>
+                        <div id="recentOrdersBox"></div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 bg-white rounded-4 shadow-sm p-4">
+                        <h6 class="fw-bold text-dark mb-3"><i class="bi bi-exclamation-triangle text-warning me-2"></i> Peringatan Stok Produk</h6>
+                        <div id="lowStockBox"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="bg-white border-top py-3 px-4 text-center text-muted small" id="adminFooter"></footer>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/admin-layout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (!renderAdminLayout('Dashboard Ringkasan', 'dashboard')) return;
+
+    const products = getProducts();
+    const categories = getCategories();
+    const orders = getOrders();
+    const omset = orders.filter(o => o.status !== 'Dibatalkan').reduce((s, o) => s + Number(o.total_harga), 0);
+
+    document.getElementById('statProduk').textContent = products.length;
+    document.getElementById('statKategori').textContent = categories.length;
+    document.getElementById('statPesanan').textContent = orders.length;
+    document.getElementById('statOmset').textContent = rupiah(omset);
+
+    const recentOrders = [...orders].sort((a, b) => b.id - a.id).slice(0, 5);
+    const recentBox = document.getElementById('recentOrdersBox');
+    if (recentOrders.length === 0) {
+        recentBox.innerHTML = `<div class="text-center py-4 text-muted small">Belum ada pesanan masuk.</div>`;
+    } else {
+        recentBox.innerHTML = `
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-muted">
+                        <tr><th>Kode</th><th>Pemesan</th><th>Total</th><th>Status</th><th class="text-end">Aksi</th></tr>
+                    </thead>
+                    <tbody>
+                        ${recentOrders.map(ord => {
+                            let badge = 'bg-warning text-dark';
+                            if (ord.status === 'Diproses') badge = 'bg-info text-white';
+                            if (ord.status === 'Selesai') badge = 'bg-success text-white';
+                            if (ord.status === 'Dibatalkan') badge = 'bg-danger text-white';
+                            return `
+                                <tr>
+                                    <td><strong class="text-purple small">${escapeHtml(ord.kode_pesanan)}</strong><div class="text-muted" style="font-size:0.72rem;">${formatTanggal(ord.tanggal_pesan)}</div></td>
+                                    <td><div class="fw-semibold small">${escapeHtml(ord.nama_pemesan)}</div><div class="text-muted small">${escapeHtml(ord.no_hp)}</div></td>
+                                    <td class="fw-bold small">${rupiah(ord.total_harga)}</td>
+                                    <td><span class="badge ${badge} rounded-pill small">${escapeHtml(ord.status)}</span></td>
+                                    <td class="text-end"><a href="pesanan-detail.html?id=${ord.id}" class="btn btn-outline-purple btn-sm py-1 px-2 rounded-3 small">Detail</a></td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    const lowStock = products.filter(p => Number(p.stok) <= 10).sort((a, b) => a.stok - b.stok).slice(0, 5);
+    const lowStockBox = document.getElementById('lowStockBox');
+    if (lowStock.length === 0) {
+        lowStockBox.innerHTML = `<div class="text-center py-4 text-success small"><i class="bi bi-check-circle fs-3 d-block mb-2"></i>Semua stok produk ubi ungu dalam kondisi aman!</div>`;
+    } else {
+        lowStockBox.innerHTML = `<ul class="list-group list-group-flush">${lowStock.map(lsp => `
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2 border-bottom">
+                <div>
+                    <h6 class="mb-0 small fw-bold">${escapeHtml(lsp.nama_produk)}</h6>
+                    <span class="text-muted" style="font-size: 0.75rem;">${escapeHtml(lsp.nama_kategori)}</span>
+                </div>
+                <div class="text-end">
+                    <span class="badge ${Number(lsp.stok) <= 0 ? 'bg-danger' : (Number(lsp.stok) <= 5 ? 'bg-warning text-dark' : 'bg-secondary')} rounded-pill">Sisa: ${lsp.stok}</span>
+                    <a href="produk-edit.html?id=${lsp.id}" class="d-block small text-purple text-decoration-none mt-1">Edit</a>
+                </div>
+            </li>
+        `).join('')}</ul>`;
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang Belanja - Sweet Chezzy Goguma | Spesialis Olahan Ubi Ungu</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/custom.css">
+</head>
+<body>
+
+<div id="appHeader"></div>
+
+<main>
+    <div class="container mt-3" id="flashContainer"></div>
+
+    <div class="container py-4">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="index.html" class="text-purple text-decoration-none">Beranda</a></li>
+                <li class="breadcrumb-item"><a href="katalog.html" class="text-purple text-decoration-none">Katalog</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Keranjang Belanja</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h2 class="fw-bold mb-0"><i class="bi bi-cart3 text-purple me-2"></i> Keranjang Belanja Anda</h2>
+            <button type="button" id="btnClearCart" class="btn btn-outline-danger btn-sm rounded-pill d-none">
+                <i class="bi bi-trash3 me-1"></i> Kosongkan Keranjang
+            </button>
+        </div>
+
+        <div id="cartContainer"></div>
+    </div>
+</main>
+
+<div id="appFooter"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/layout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    renderPublicLayout('keranjang');
+
+    const cart = getCart();
+    const items = Object.values(cart);
+    const btnClear = document.getElementById('btnClearCart');
+    const container = document.getElementById('cartContainer');
+
+    if (items.length === 0) {
+        container.innerHTML = `
+            <div class="card border-0 bg-white text-center py-5 rounded-4 shadow-sm">
+                <div class="card-body">
+                    <div class="rounded-circle bg-purple-soft d-inline-flex p-4 text-purple mb-3">
+                        <i class="bi bi-cart-x fs-1"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2">Keranjang Anda Masih Kosong</h4>
+                    <p class="text-muted mx-auto mb-4" style="max-width: 450px;">
+                        Belum ada olahan ubi ungu nikmat di keranjang Anda. Yuk, jelajahi aneka camilan sehat kami sekarang!
+                    </p>
+                    <a href="katalog.html" class="btn btn-purple btn-lg rounded-pill px-5 shadow-sm">
+                        <i class="bi bi-basket2 me-2"></i> Mulai Belanja Sekarang
+                    </a>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    btnClear.classList.remove('d-none');
+    btnClear.addEventListener('click', function () {
+        if (confirm('Apakah Anda yakin ingin mengosongkan seluruh isi keranjang?')) {
+            clearCart();
+            window.location.reload();
+        }
+    });
+
+    let totalBerat = 0;
+    let totalHarga = 0;
+    let totalCount = 0;
+    items.forEach(item => {
+        totalBerat += Number(item.berat) * Number(item.qty);
+        totalHarga += Number(item.harga) * Number(item.qty);
+        totalCount += Number(item.qty);
+    });
+
+    container.innerHTML = `
+        <form id="cartUpdateForm">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 bg-white rounded-4 shadow-sm overflow-hidden p-3 p-md-4">
+                        <div class="table-responsive">
+                            <table class="table table-borderless align-middle mb-0">
+                                <thead class="border-bottom text-muted small text-uppercase">
+                                    <tr>
+                                        <th style="min-width: 250px;">Produk Ubi</th>
+                                        <th class="text-center">Harga</th>
+                                        <th class="text-center" style="width: 130px;">Jumlah</th>
+                                        <th class="text-end">Subtotal</th>
+                                        <th class="text-center" style="width: 50px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${items.map(item => `
+                                        <tr class="border-bottom">
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <img src="${getProductImageUrl(item.gambar)}" onerror="this.src='assets/img/hero-ubi.png'" alt="${escapeHtml(item.nama_produk)}" class="cart-thumb me-3 border rounded-3">
+                                                    <div>
+                                                        <a href="detail.html?id=${item.id}" class="fw-bold text-dark text-decoration-none d-block">${escapeHtml(item.nama_produk)}</a>
+                                                        <span class="text-muted small">Berat: ${item.berat}g / item</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center fw-semibold text-purple">${rupiah(item.harga)}</td>
+                                            <td>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="number" data-qty-id="${item.id}" class="form-control text-center fw-bold" value="${item.qty}" min="1" max="${item.stok}">
+                                                </div>
+                                            </td>
+                                            <td class="text-end fw-bold text-dark">${rupiah(item.harga * item.qty)}</td>
+                                            <td class="text-center">
+                                                <button type="button" data-remove-id="${item.id}" class="btn btn-link text-danger p-2 fs-5" title="Hapus Produk">
+                                                    <i class="bi bi-x-circle-fill"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3">
+                            <a href="katalog.html" class="btn btn-outline-purple rounded-pill px-4"><i class="bi bi-arrow-left me-1"></i> Lanjut Belanja</a>
+                            <button type="submit" class="btn btn-outline-secondary rounded-pill px-4"><i class="bi bi-arrow-repeat me-1"></i> Perbarui Keranjang</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="card border-0 bg-white rounded-4 shadow-sm p-4 sticky-top" style="top: 90px;">
+                        <h5 class="fw-bold text-dark mb-3">Ringkasan Pesanan</h5>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Total Jumlah Item:</span>
+                            <span class="fw-bold">${totalCount} pcs</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Estimasi Berat Total:</span>
+                            <span class="fw-bold">${(totalBerat / 1000).toFixed(2)} kg (${totalBerat}g)</span>
+                        </div>
+                        <hr class="my-3">
+                        <div class="d-flex justify-content-between align-items-baseline mb-4">
+                            <span class="fw-bold fs-6">Total Belanja:</span>
+                            <span class="display-6 fw-bold text-purple">${rupiah(totalHarga)}</span>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a href="checkout.html" class="btn btn-purple btn-lg py-3 rounded-pill fw-bold shadow">
+                                <i class="bi bi-credit-card me-2"></i> Lanjut ke Checkout
+                            </a>
+                        </div>
+                        <div class="mt-4 p-3 bg-purple-soft rounded-3 text-center small text-secondary">
+                            <i class="bi bi-shield-check text-purple me-1"></i> Transaksi Aman &amp; Terpercaya. Verifikasi langsung dengan Customer Service.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    `;
+
+    container.querySelectorAll('[data-remove-id]').forEach(btn => {
+        btn.addEventListener('click', function () {
+            removeFromCart(this.getAttribute('data-remove-id'));
+            window.location.reload();
+        });
+    });
+
+    document.getElementById('cartUpdateForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const currentCart = getCart();
+        container.querySelectorAll('[data-qty-id]').forEach(input => {
+            const id = input.getAttribute('data-qty-id');
+            const qty = parseInt(input.value, 10) || 0;
+            if (currentCart[id]) {
+                if (qty <= 0) {
+                    delete currentCart[id];
+                } else {
+                    const max = Number(currentCart[id].stok);
+                    currentCart[id].qty = qty > max ? max : qty;
+                }
+            }
+        });
+        saveCart(currentCart);
+        setFlash('info', 'Keranjang belanja berhasil diperbarui.');
+        window.location.reload();
+    });
+});
+</script>
+</body>
+</html>
